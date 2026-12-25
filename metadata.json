@@ -1,0 +1,6 @@
+{
+  "name": "Al-Fihrist — Quran Mushaf Reader & Para Index",
+  "description": "Navigate a 621-page Quran PDF Mushaf across all 30 Paras, save bookmarks, track reading progress, and calibrate or export Kotlin QuranIndex offsets for Android PdfRenderer.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

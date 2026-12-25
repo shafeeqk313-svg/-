@@ -1,0 +1,80 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-urdu: "Noto Nastaliq Urdu", "Amiri", "Jameel Noori Nastaleeq", serif;
+  --font-arabic: "Amiri", "Traditional Arabic", serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .font-urdu {
+    font-family: var(--font-urdu);
+    line-height: 2;
+  }
+
+  .font-urdu-tight {
+    font-family: var(--font-urdu);
+    line-height: 1.65;
+  }
+
+  .font-arabic {
+    font-family: var(--font-arabic);
+    line-height: 1.75;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Comfortable paper tones for Mushaf reading */
+.mushaf-filter-normal {
+  filter: none;
+}
+
+.mushaf-filter-sepia {
+  filter: sepia(0.32) contrast(0.96) brightness(0.97);
+}
+
+.mushaf-filter-night {
+  filter: invert(0.92) hue-rotate(180deg) brightness(0.92) contrast(1.05);
+}
+
+.quiet-scroll::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+.quiet-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.quiet-scroll::-webkit-scrollbar-thumb {
+  background: rgba(107, 99, 89, 0.25);
+  border-radius: 9999px;
+}
+
+.dark .quiet-scroll::-webkit-scrollbar-thumb {
+  background: rgba(166, 162, 152, 0.22);
+}
+
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.pt-safe {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,13 @@
+node_modules/
+build/
+dist/
+coverage/
+.DS_Store
+*.log
+.env*
+!.env.example
+
+# Excluded from GitHub push payload to avoid API size limits (41 MB file).
+# After cloning, place Quran-e-Kareem-15-Line-Full_937eb8a9.pdf in public/assets/aistudio/
+public/assets/aistudio/*.pdf
+public/assets/aistudio/Screenshot_*.jpg
