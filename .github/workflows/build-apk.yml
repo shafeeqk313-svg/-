@@ -13,6 +13,9 @@ permissions:
 jobs:
   build-apk:
     runs-on: ubuntu-latest
+    env:
+      ANDROID_HOME: /usr/local/lib/android/sdk
+      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
 
     steps:
       - name: Checkout repository
@@ -29,11 +32,8 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
       - name: Install dependencies
-        run: npm install
+        run: npm install --legacy-peer-deps
 
       - name: Check embedded Quran file
         run: |
@@ -41,7 +41,7 @@ jobs:
             echo "Found embedded 621-page Quran file."
             ls -lh public/assets/aistudio/Quran-e-Kareem-15-Line-Full_937eb8a9.pdf
           else
-            echo "::warning::public/assets/aistudio/Quran-e-Kareem-15-Line-Full_937eb8a9.pdf is missing from the repo. Upload it to GitHub (or use Git LFS) and re-run this workflow so all 621 pages are bundled inside the APK."
+            echo "::warning::public/assets/aistudio/Quran-e-Kareem-15-Line-Full_937eb8a9.pdf is missing. Upload it to public/assets/aistudio/ on GitHub and re-run this workflow."
           fi
 
       - name: Build web bundle
@@ -49,17 +49,24 @@ jobs:
 
       - name: Add and sync Capacitor Android project
         run: |
-          npm install --no-save @capacitor/core @capacitor/cli @capacitor/android
+          npm install --no-save --legacy-peer-deps @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
           if [ ! -d "android" ]; then
             npx cap add android
           fi
           npx cap sync android
 
+      - name: Ensure Android SDK licenses are accepted
+        run: |
+          if [ -x "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" ]; then
+            yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
+          fi
+          echo "sdk.dir=$ANDROID_HOME" > android/local.properties
+
       - name: Build debug APK
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleDebug --no-daemon --stacktrace
 
       - name: Prepare APK file
         run: cp android/app/build/outputs/apk/debug/app-debug.apk Quran-e-Kareem-Al-Nibras.apk
@@ -72,12 +79,12 @@ jobs:
           retention-days: 30
 
       - name: Publish APK to GitHub Releases
+        continue-on-error: true
         uses: softprops/action-gh-release@v2
         with:
           tag_name: latest-apk
           name: قرآن کریم — Android APK (Latest)
           body: |
             اینڈرائیڈ موبائل میں انسٹال کرنے کے لیے نیچے سے `Quran-e-Kareem-Al-Nibras.apk` ڈاؤن لوڈ کریں۔
-            (Download `Quran-e-Kareem-Al-Nibras.apk` below to install on your Android phone.)
           files: Quran-e-Kareem-Al-Nibras.apk
           make_latest: 'true'
